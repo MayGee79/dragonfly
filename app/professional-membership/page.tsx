@@ -35,8 +35,11 @@ const fallbackQualifications = [
 
 const fallbackCpd = [
   'CBT for insomnia (ongoing)',
-  'Menopause coach certificate (ongoing)',
-  'Positive parenting certificate (ongoing)',
+  'Menopause coach certificate',
+  'Positive parenting certificate',
+  'Life coach certificate',
+  'Walk and talk therapy training',
+  'Group facilitation',
   'Neurodiversity coach certificate',
   'Understanding teens',
   'OCD and anxiety',

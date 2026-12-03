@@ -17,8 +17,11 @@ qualifications:
   - item: B.Sc. Chemical Pathology (1st Class Honours)
 cpd:
   - item: CBT for insomnia (ongoing)
-  - item: Menopause coach certificate (ongoing)
-  - item: Positive parenting certificate (ongoing)
+  - item: Menopause coach certificate
+  - item: Positive parenting certificate
+  - item: Life coach certificate
+  - item: Walk and talk therapy training
+  - item: Group facilitation
   - item: Neurodiversity coach certificate
   - item: Understanding teens
   - item: OCD and anxiety
