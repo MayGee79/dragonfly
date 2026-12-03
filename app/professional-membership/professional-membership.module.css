@@ -197,8 +197,15 @@
 .membershipImageContainer {
   flex: 0 0 200px;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: var(--spacing-lg);
+}
+
+.membershipBadge {
+  width: 160px;
+  height: auto;
 }
 
 .membershipImage {

@@ -106,6 +106,15 @@ export default async function ProfessionalMembershipPage() {
               <div className={styles.membershipBlock}>
                 <div className={styles.membershipImageContainer}>
                   <Image src="/images/bacp.png" alt="BACP" className={styles.membershipImage} width={200} height={80} sizes="200px" quality={65} />
+                  <Image
+                    src="/images/walk-talk-therapy-trained.png"
+                    alt="Walk and Talk Therapy Trained"
+                    className={styles.membershipBadge}
+                    width={160}
+                    height={160}
+                    sizes="160px"
+                    quality={70}
+                  />
                 </div>
                 <div className={styles.membershipText}>
                   {membershipHtml ? (
