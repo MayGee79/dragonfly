@@ -274,6 +274,35 @@
     box-shadow var(--transition-fast);
 }
 
+.formatOptionWithStock {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(var(--shop-control-height) + 1rem);
+  padding: 6px var(--spacing-md);
+}
+
+.formatOptionMain {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.formatStockLine {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text);
+  opacity: 0.85;
+}
+
+.formatStockAlone {
+  margin: 0 0 var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
 /* The radio stays in the page for keyboards and screen readers; the label is the visible control */
 .formatOption input {
   position: absolute;
@@ -349,56 +378,6 @@
   letter-spacing: 0.04em;
 }
 
-.stockBox {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--spacing-xs);
-  align-self: flex-start;
-  min-width: 11rem;
-  padding: var(--spacing-sm) var(--spacing-md);
-  border: var(--shop-surface-border);
-  border-radius: var(--radius-sm);
-  background: rgba(185, 213, 214, 0.35);
-  color: var(--color-text);
-  box-shadow: var(--shop-surface-shadow);
-}
-
-.stockBoxLabel {
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-}
-
-.stockBoxList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.stockBoxRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-md);
-  font-size: var(--font-size-sm);
-}
-
-.stockBoxCount {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.75rem;
-  padding: 0 6px;
-  border-radius: var(--radius-sm);
-  background: #ffffff;
-  border: 1px solid rgba(45, 55, 88, 0.18);
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  line-height: 1.4;
-}
 
 .freeDownloadBtn:hover {
   background: #e2dae8;

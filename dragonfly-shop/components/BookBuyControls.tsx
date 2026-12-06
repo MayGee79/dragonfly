@@ -50,7 +50,6 @@ export default function BookBuyControls({
   const item = editions.find((e) => e.id === chosenId) ?? editions[0]
   const qtyFor = (id: string) => basket[id] ?? 0
   const maxQty = maxOrderQty(item)
-  const stockedEditions = editions.filter((e) => typeof e.stockCount === 'number')
 
   if (showsComingSoon(item)) {
     return <span className={styles.comingSoonLabel}>{availabilityLabel(item)}</span>
@@ -64,10 +63,12 @@ export default function BookBuyControls({
           <div className={styles.formatOptions}>
             {editions.map((e) => {
               const inBasket = qtyFor(e.id)
+              const hasStock = typeof e.stockCount === 'number'
+              const stockCount = e.stockCount ?? 0
               return (
                 <label
                   key={e.id}
-                  className={`${styles.formatOption}${e.id === item.id ? ` ${styles.formatOptionSelected}` : ''}`}
+                  className={`${styles.formatOption}${hasStock ? ` ${styles.formatOptionWithStock}` : ''}${e.id === item.id ? ` ${styles.formatOptionSelected}` : ''}`}
                 >
                   <input
                     type="radio"
@@ -76,11 +77,18 @@ export default function BookBuyControls({
                     checked={e.id === item.id}
                     onChange={() => onChoose(e.id)}
                   />
-                  <span>{e.formatLabel ?? e.name}</span>
-                  {e.priceLabel ? <span className={styles.formatPrice}>{e.priceLabel}</span> : null}
-                  {inBasket > 0 ? (
-                    <span className={styles.formatInBasket} title={`${inBasket} in basket`}>
-                      ×{inBasket}
+                  <span className={styles.formatOptionMain}>
+                    <span>{e.formatLabel ?? e.name}</span>
+                    {e.priceLabel ? <span className={styles.formatPrice}>{e.priceLabel}</span> : null}
+                    {inBasket > 0 ? (
+                      <span className={styles.formatInBasket} title={`${inBasket} in basket`}>
+                        ×{inBasket}
+                      </span>
+                    ) : null}
+                  </span>
+                  {hasStock ? (
+                    <span className={styles.formatStockLine}>
+                      {stockCount < 1 ? 'Out of stock' : `In stock ${stockCount}`}
                     </span>
                   ) : null}
                 </label>
@@ -88,26 +96,16 @@ export default function BookBuyControls({
             })}
           </div>
         </fieldset>
-      ) : item.priceLabel ? (
-        <p className={styles.price}>{item.priceLabel}</p>
-      ) : null}
-
-      {stockedEditions.length > 0 ? (
-        <div className={styles.stockBox} aria-label="Print editions in stock">
-          <span className={styles.stockBoxLabel}>In stock</span>
-          <ul className={styles.stockBoxList}>
-            {stockedEditions.map((e) => {
-              const count = e.stockCount ?? 0
-              return (
-                <li key={e.id} className={styles.stockBoxRow}>
-                  <span>{e.formatLabel ?? e.name}</span>
-                  <span className={styles.stockBoxCount}>{count}</span>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      ) : null}
+      ) : (
+        <>
+          {item.priceLabel ? <p className={styles.price}>{item.priceLabel}</p> : null}
+          {typeof item.stockCount === 'number' ? (
+            <p className={styles.formatStockAlone}>
+              {item.stockCount < 1 ? 'Out of stock' : `In stock ${item.stockCount}`}
+            </p>
+          ) : null}
+        </>
+      )}
 
       <div className={styles.qty}>
         <label className={styles.qtyLabel} htmlFor={`qty-${item.id}`}>
