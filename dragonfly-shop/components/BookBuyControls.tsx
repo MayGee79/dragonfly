@@ -50,7 +50,7 @@ export default function BookBuyControls({
   const item = editions.find((e) => e.id === chosenId) ?? editions[0]
   const qtyFor = (id: string) => basket[id] ?? 0
   const maxQty = maxOrderQty(item)
-  const stockCount = typeof item.stockCount === 'number' ? item.stockCount : null
+  const stockedEditions = editions.filter((e) => typeof e.stockCount === 'number')
 
   if (showsComingSoon(item)) {
     return <span className={styles.comingSoonLabel}>{availabilityLabel(item)}</span>
@@ -92,13 +92,20 @@ export default function BookBuyControls({
         <p className={styles.price}>{item.priceLabel}</p>
       ) : null}
 
-      {stockCount !== null ? (
-        <div
-          className={styles.stockBox}
-          aria-label={stockCount < 1 ? 'Out of stock' : `${stockCount} in stock`}
-        >
-          <span className={styles.stockBoxLabel}>{stockCount < 1 ? 'Out of stock' : 'In stock'}</span>
-          {stockCount > 0 ? <span className={styles.stockBoxCount}>{stockCount}</span> : null}
+      {stockedEditions.length > 0 ? (
+        <div className={styles.stockBox} aria-label="Print editions in stock">
+          <span className={styles.stockBoxLabel}>In stock</span>
+          <ul className={styles.stockBoxList}>
+            {stockedEditions.map((e) => {
+              const count = e.stockCount ?? 0
+              return (
+                <li key={e.id} className={styles.stockBoxRow}>
+                  <span>{e.formatLabel ?? e.name}</span>
+                  <span className={styles.stockBoxCount}>{count}</span>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       ) : null}
 

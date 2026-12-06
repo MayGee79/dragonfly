@@ -350,12 +350,13 @@
 }
 
 .stockBox {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-xs);
   align-self: flex-start;
-  min-height: var(--shop-control-height);
-  padding: 0 var(--spacing-md);
+  min-width: 11rem;
+  padding: var(--spacing-sm) var(--spacing-md);
   border: var(--shop-surface-border);
   border-radius: var(--radius-sm);
   background: rgba(185, 213, 214, 0.35);
@@ -365,7 +366,24 @@
 
 .stockBoxLabel {
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.stockBoxList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stockBoxRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  font-size: var(--font-size-sm);
 }
 
 .stockBoxCount {
