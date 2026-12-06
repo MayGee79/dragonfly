@@ -349,6 +349,39 @@
   letter-spacing: 0.04em;
 }
 
+.stockBox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  align-self: flex-start;
+  min-height: var(--shop-control-height);
+  padding: 0 var(--spacing-md);
+  border: var(--shop-surface-border);
+  border-radius: var(--radius-sm);
+  background: rgba(185, 213, 214, 0.35);
+  color: var(--color-text);
+  box-shadow: var(--shop-surface-shadow);
+}
+
+.stockBoxLabel {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.stockBoxCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  border: 1px solid rgba(45, 55, 88, 0.18);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 .freeDownloadBtn:hover {
   background: #e2dae8;
   border-color: rgba(45, 55, 88, 0.35);

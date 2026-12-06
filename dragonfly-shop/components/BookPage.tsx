@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import type { ClientBook } from '@/lib/catalog'
+import { maxOrderQty } from '@/lib/catalog'
 import { readBasket, writeBasket, type Basket } from '@/lib/basket'
 import BookBuyControls from '@/components/BookBuyControls'
 import styles from './BookPage.module.css'
@@ -36,17 +37,24 @@ export default function BookPage({ book }: { book: ClientBook }) {
     writeBasket(basket)
   }, [basket, basketReady])
 
+  const maxQtyFor = (id: string) => {
+    const edition = book.editions.find((e) => e.id === id)
+    return edition ? maxOrderQty(edition) : 99
+  }
+
   const addOneToBasket = (id: string) => {
     setBasket((prev) => {
       const cur = prev[id] ?? 0
-      if (cur >= 99) return prev
+      const max = maxQtyFor(id)
+      if (cur >= max) return prev
       return { ...prev, [id]: cur + 1 }
     })
     setJustAdded(true)
   }
 
   const setQty = (id: string, raw: string) => {
-    const n = Math.max(0, Math.min(99, parseInt(raw, 10) || 0))
+    const max = maxQtyFor(id)
+    const n = Math.max(0, Math.min(max, parseInt(raw, 10) || 0))
     setBasket((prev) => {
       const next = { ...prev }
       if (n === 0) delete next[id]

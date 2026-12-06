@@ -8,6 +8,7 @@ import {
   getDownloadAccessDenial,
   retrieveCheckoutSession,
 } from '@/lib/checkoutSession'
+import { verifyDownloadToken } from '@/lib/downloadTokens'
 import {
   CATALOG,
   freeDownloadFileFor,
@@ -31,11 +32,6 @@ function notFound(message: string) {
   return NextResponse.json({ error: message }, { status: 404 })
 }
 
-function parseFormat(raw: string | null): FreeDownloadFormat {
-  if (raw === 'epub') return 'epub'
-  return 'pdf'
-}
-
 function contentTypeFor(format: FreeDownloadFormat): string {
   switch (format) {
     case 'pdf':
@@ -51,13 +47,20 @@ function contentTypeFor(format: FreeDownloadFormat): string {
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
-  const sessionId = searchParams.get('session_id')?.trim() ?? ''
-  const catalogId = searchParams.get('catalog')?.trim() ?? ''
-  const format = parseFormat(searchParams.get('format')?.trim().toLowerCase() ?? null)
+  const token = searchParams.get('token')?.trim() ?? ''
 
-  if (!sessionId.startsWith('cs_')) {
-    return badRequest('Invalid session.')
+  // Opaque signed tokens only — raw session_id query auth is rejected.
+  if (!token) {
+    return badRequest('Invalid download link.')
   }
+
+  const claims = verifyDownloadToken(token)
+  if (!claims) {
+    return forbidden('This download link is invalid or has expired.')
+  }
+
+  const { sessionId, catalogId, format } = claims
+
   const product = CATALOG.find((c) => c.id === catalogId)
   if (!product || product.kind !== 'digital' || freeFormatsFor(product).length === 0) {
     return badRequest('Invalid download.')

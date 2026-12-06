@@ -10,6 +10,9 @@ import {
   showsComingSoon,
   type ClientBook,
 } from '@/lib/catalog'
+import { clientBookBySlugWithStock } from '@/lib/stock'
+
+export const dynamic = 'force-dynamic'
 
 const FALLBACK_SITE_URL = 'https://dragonflyshop.co.uk'
 
@@ -82,8 +85,8 @@ function productJsonLd(book: ClientBook) {
   }
 }
 
-export default function BookDetailRoute({ params }: { params: { slug: string } }) {
-  const book = clientBookBySlug(params.slug)
+export default async function BookDetailRoute({ params }: { params: { slug: string } }) {
+  const book = await clientBookBySlugWithStock(params.slug)
   if (!book) notFound()
 
   return (

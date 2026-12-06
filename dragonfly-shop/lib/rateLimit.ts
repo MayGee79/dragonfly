@@ -13,6 +13,11 @@ type RateLimitRule = {
 
 const ratelimitByRule = new Map<string, Ratelimit>()
 
+/** Per-isolate sliding window used only when Upstash is missing (never fail-open in production). */
+type MemoryBucket = { count: number; windowStartMs: number }
+const memoryBuckets = new Map<string, MemoryBucket>()
+let warnedMissingUpstash = false
+
 function isRateLimitConfigured(): boolean {
   return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN)
 }
@@ -58,12 +63,53 @@ function tooManyRequestsResponse(retryAfterSeconds: number, asJson: boolean): Ne
   })
 }
 
+function enforceMemoryRateLimit(
+  request: NextRequest,
+  rule: RateLimitRule,
+): NextResponse | null {
+  if (!warnedMissingUpstash && process.env.VERCEL_ENV === 'production') {
+    warnedMissingUpstash = true
+    console.error(
+      '[rateLimit] UPSTASH_REDIS_REST_URL / TOKEN missing — using per-isolate memory limits. Connect Upstash Redis for distributed limits.',
+    )
+  }
+
+  const ip = clientIp(request)
+  const bucketKey = `${rule.key}:${ip}`
+  const now = Date.now()
+  const windowMs = rule.windowSeconds * 1000
+  const existing = memoryBuckets.get(bucketKey)
+
+  if (!existing || now - existing.windowStartMs >= windowMs) {
+    memoryBuckets.set(bucketKey, { count: 1, windowStartMs: now })
+    return null
+  }
+
+  if (existing.count >= rule.limit) {
+    const retryAfterSeconds = Math.max(
+      1,
+      Math.ceil((existing.windowStartMs + windowMs - now) / 1000),
+    )
+    const asJson = request.nextUrl.pathname.startsWith('/api/')
+    return tooManyRequestsResponse(retryAfterSeconds, asJson)
+  }
+
+  existing.count += 1
+  return null
+}
+
 export async function enforceRateLimit(
   request: NextRequest,
   rule: RateLimitRule,
 ): Promise<NextResponse | null> {
   const ratelimit = getRatelimit(rule)
-  if (!ratelimit) return null
+  if (!ratelimit) {
+    // Dev/preview: skip when Redis unset. Production: never fail-open — use memory fallback.
+    if (process.env.VERCEL_ENV === 'production') {
+      return enforceMemoryRateLimit(request, rule)
+    }
+    return null
+  }
 
   const ip = clientIp(request)
   const { success, reset } = await ratelimit.limit(`${rule.key}:${ip}`)

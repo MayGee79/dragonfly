@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import Stripe from 'stripe'
-import { CATALOG, isPurchasable, stripePriceIdForCatalogId } from '@/lib/catalog'
+import { CATALOG, isPurchasable, maxOrderQty, stripePriceIdForCatalogId } from '@/lib/catalog'
+import { getLiveStockCount } from '@/lib/stock'
 import { getStripe } from '@/lib/stripe'
 
 export const dynamic = 'force-dynamic'
@@ -55,6 +56,20 @@ export async function POST(request: Request) {
       const product = CATALOG.find((c) => c.id === catalogId)
       if (!product || !isPurchasable(product)) {
         return NextResponse.json({ error: 'Invalid line item.' }, { status: 400 })
+      }
+      const liveStock = await getLiveStockCount(catalogId)
+      const maxQty =
+        typeof liveStock === 'number' ? Math.min(99, Math.max(0, liveStock)) : maxOrderQty(product)
+      if (quantity > maxQty) {
+        return NextResponse.json(
+          {
+            error:
+              maxQty < 1
+                ? `${product.name} is currently out of stock.`
+                : `Only ${maxQty} of ${product.name} available.`,
+          },
+          { status: 400 },
+        )
       }
       if (product.kind === 'physical') hasPhysical = true
       if (product.kind === 'digital') hasDigital = true

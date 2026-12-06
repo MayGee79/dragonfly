@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { priceAmountFromLabel, type ClientCatalogItem } from '@/lib/catalog'
+import { maxOrderQty, priceAmountFromLabel, type ClientCatalogItem } from '@/lib/catalog'
 import { readBasket, writeBasket, type Basket } from '@/lib/basket'
 import BookBuyControls from '@/components/BookBuyControls'
 import styles from './ShopHome.module.css'
@@ -105,10 +105,16 @@ export default function ShopHome({ catalog }: { catalog: ClientCatalogItem[] }) 
     writeBasket(basket)
   }, [basket, basketReady])
 
+  const maxQtyFor = (id: string) => {
+    const product = catalog.find((p) => p.id === id)
+    return product ? maxOrderQty(product) : 99
+  }
+
   const addOneToBasket = (id: string) => {
     setBasket((prev) => {
       const cur = prev[id] ?? 0
-      if (cur >= 99) return prev
+      const max = maxQtyFor(id)
+      if (cur >= max) return prev
       return { ...prev, [id]: cur + 1 }
     })
   }
@@ -135,7 +141,8 @@ export default function ShopHome({ catalog }: { catalog: ClientCatalogItem[] }) 
   }
 
   const setQty = (id: string, raw: string) => {
-    const n = Math.max(0, Math.min(99, parseInt(raw, 10) || 0))
+    const max = maxQtyFor(id)
+    const n = Math.max(0, Math.min(max, parseInt(raw, 10) || 0))
     setBasket((prev) => {
       const next = { ...prev }
       if (n === 0) delete next[id]
@@ -279,7 +286,7 @@ export default function ShopHome({ catalog }: { catalog: ClientCatalogItem[] }) 
                             type="button"
                             className={styles.basketQtyBtn}
                             aria-label={`Add one ${l.name}`}
-                            disabled={l.qty >= 99}
+                            disabled={l.qty >= maxQtyFor(l.id)}
                             onClick={() => addOneToBasket(l.id)}
                           >
                             +

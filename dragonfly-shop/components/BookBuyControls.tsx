@@ -1,7 +1,7 @@
 'use client'
 
 import type { ClientCatalogItem } from '@/lib/catalog'
-import { availabilityLabel, showsComingSoon } from '@/lib/catalog'
+import { availabilityLabel, maxOrderQty, showsComingSoon } from '@/lib/catalog'
 import type { Basket } from '@/lib/basket'
 import styles from './ShopHome.module.css'
 
@@ -49,6 +49,8 @@ export default function BookBuyControls({
   const hasFormats = editions.length > 1
   const item = editions.find((e) => e.id === chosenId) ?? editions[0]
   const qtyFor = (id: string) => basket[id] ?? 0
+  const maxQty = maxOrderQty(item)
+  const stockCount = typeof item.stockCount === 'number' ? item.stockCount : null
 
   if (showsComingSoon(item)) {
     return <span className={styles.comingSoonLabel}>{availabilityLabel(item)}</span>
@@ -90,6 +92,16 @@ export default function BookBuyControls({
         <p className={styles.price}>{item.priceLabel}</p>
       ) : null}
 
+      {stockCount !== null ? (
+        <div
+          className={styles.stockBox}
+          aria-label={stockCount < 1 ? 'Out of stock' : `${stockCount} in stock`}
+        >
+          <span className={styles.stockBoxLabel}>{stockCount < 1 ? 'Out of stock' : 'In stock'}</span>
+          {stockCount > 0 ? <span className={styles.stockBoxCount}>{stockCount}</span> : null}
+        </div>
+      ) : null}
+
       <div className={styles.qty}>
         <label className={styles.qtyLabel} htmlFor={`qty-${item.id}`}>
           Quantity
@@ -99,7 +111,7 @@ export default function BookBuyControls({
             type="button"
             className={styles.qtyAddButton}
             aria-label={`Add one ${item.name} to basket`}
-            disabled={qtyFor(item.id) >= 99}
+            disabled={qtyFor(item.id) >= maxQty || maxQty < 1}
             onClick={() => onAddOne(item.id)}
           >
             <span className={styles.qtyAddButtonIcon}>
@@ -110,7 +122,7 @@ export default function BookBuyControls({
             id={`qty-${item.id}`}
             type="number"
             min={0}
-            max={99}
+            max={maxQty}
             value={qtyFor(item.id) || ''}
             onChange={(e) => onSetQty(item.id, e.target.value)}
             inputMode="numeric"

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { getStripe } from '@/lib/stripe'
 import { subscribeToMailerLite } from '@/lib/mailerlite'
+import { applyPaidCheckoutToStock } from '@/lib/stock'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -32,6 +33,15 @@ export async function POST(request: Request) {
 
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object as Stripe.Checkout.Session
+
+    try {
+      await applyPaidCheckoutToStock(session.id)
+    } catch (error) {
+      console.error('[stripe-webhook] stock decrement failed:', error, { sessionId: session.id })
+      // Still acknowledge — Stripe will retry; applyPaidCheckoutToStock is idempotent.
+      return NextResponse.json({ error: 'Stock update failed' }, { status: 500 })
+    }
+
     const optedIn = session.metadata?.newsletter_opt_in === 'true'
 
     if (optedIn) {

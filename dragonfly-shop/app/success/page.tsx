@@ -7,6 +7,7 @@ import {
   getDownloadAccessDenial,
   retrieveCheckoutSession,
 } from '@/lib/checkoutSession'
+import { mintDownloadToken } from '@/lib/downloadTokens'
 import {
   catalogItemByStripePriceId,
   freeFormatsFor,
@@ -143,19 +144,36 @@ export default async function SuccessPage({
                   <li key={r.catalogId} className={styles.downloadItem}>
                     <p className={styles.downloadFileName}>{r.title}</p>
                     <div className={styles.downloadFormatRow}>
-                      {r.formats.map((format) => (
-                        <div key={format} className={styles.downloadFormatOption}>
-                          <a
-                            className={styles.downloadBtn}
-                            href={`/api/download?session_id=${encodeURIComponent(sessionId)}&catalog=${encodeURIComponent(r.catalogId)}&format=${encodeURIComponent(format)}`}
-                          >
-                            {FORMAT_LABEL[format].button}
-                          </a>
-                          {r.formats.length > 1 ? (
-                            <p className={styles.downloadFormatHint}>{FORMAT_LABEL[format].hint}</p>
-                          ) : null}
-                        </div>
-                      ))}
+                      {r.formats.map((format) => {
+                        const token = mintDownloadToken(
+                          sessionId,
+                          r.catalogId,
+                          format,
+                          session.created,
+                        )
+                        if (!token) {
+                          return (
+                            <div key={format} className={styles.downloadFormatOption}>
+                              <p className={styles.downloadFormatHint}>
+                                Download temporarily unavailable. Please contact the shop.
+                              </p>
+                            </div>
+                          )
+                        }
+                        return (
+                          <div key={format} className={styles.downloadFormatOption}>
+                            <a
+                              className={styles.downloadBtn}
+                              href={`/api/download?token=${encodeURIComponent(token)}`}
+                            >
+                              {FORMAT_LABEL[format].button}
+                            </a>
+                            {r.formats.length > 1 ? (
+                              <p className={styles.downloadFormatHint}>{FORMAT_LABEL[format].hint}</p>
+                            ) : null}
+                          </div>
+                        )
+                      })}
                     </div>
                   </li>
                 ))}

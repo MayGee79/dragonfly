@@ -33,6 +33,11 @@ export type CatalogItem = {
   availableFrom?: string
   /** Display price on the shop card (e.g. "£9.99"). Stripe remains source of truth at checkout. */
   priceLabel?: string
+  /**
+   * Initial units for this physical edition (seed). Live counts are stored in Blob inventory and
+   * auto-decrement after paid Stripe checkout. Omit for digital / unlimited / not tracked.
+   */
+  stockCount?: number
   /** Optional shop-section heading. Consecutive items with the same section render together. */
   section?: string
   /** Path under `/public` for product card cover art */
@@ -41,6 +46,14 @@ export type CatalogItem = {
   privateDownloadFile?: string
   /** Optional EPUB under `private/downloads/` for free multi-format downloads */
   privateDownloadEpubFile?: string
+}
+
+/** Max units a customer may order for this edition (stock-aware when set). */
+export function maxOrderQty(item: Pick<CatalogItem, 'stockCount'>): number {
+  if (typeof item.stockCount === 'number' && item.stockCount >= 0) {
+    return Math.min(99, item.stockCount)
+  }
+  return 99
 }
 
 const STRENGTH_BENEATH_COMPENDIUM_BLURB =
@@ -79,6 +92,7 @@ export const CATALOG: CatalogItem[] = [
     shortDescription: STRENGTH_BENEATH_COMPENDIUM_BLURB,
     kind: 'physical',
     priceLabel: '£26.99',
+    stockCount: 5,
     section: 'Strength Beneath® Collection',
     coverImage: '/images/covers/strength-beneath-compendium-cover.jpg',
   },
@@ -93,6 +107,7 @@ export const CATALOG: CatalogItem[] = [
     shortDescription: STRENGTH_BENEATH_COMPENDIUM_BLURB,
     kind: 'physical',
     priceLabel: '£34.99',
+    stockCount: 5,
     section: 'Strength Beneath® Collection',
     coverImage: '/images/covers/strength-beneath-compendium-cover.jpg',
   },
@@ -122,6 +137,7 @@ export const CATALOG: CatalogItem[] = [
     shortDescription: YEAR_BENEATH_BLURB,
     kind: 'physical',
     priceLabel: '£16.99',
+    stockCount: 5,
     section: 'Strength Beneath® Collection',
     coverImage: '/images/covers/year-beneath-cover.jpg',
   },
@@ -136,6 +152,7 @@ export const CATALOG: CatalogItem[] = [
     shortDescription: YEAR_BENEATH_BLURB,
     kind: 'physical',
     priceLabel: '£24.99',
+    stockCount: 5,
     section: 'Strength Beneath® Collection',
     coverImage: '/images/covers/year-beneath-cover.jpg',
   },
@@ -165,6 +182,7 @@ export const CATALOG: CatalogItem[] = [
     shortDescription: STRENGTH_BENEATH_30_DAY_BLURB,
     kind: 'physical',
     priceLabel: '£10.99',
+    stockCount: 5,
     section: 'Strength Beneath® Collection',
     coverImage: '/images/covers/strength-beneath-30-day-challenge-cover.jpg',
   },
@@ -179,6 +197,7 @@ export const CATALOG: CatalogItem[] = [
     shortDescription: STRENGTH_BENEATH_30_DAY_BLURB,
     kind: 'physical',
     priceLabel: '£16.99',
+    stockCount: 5,
     section: 'Strength Beneath® Collection',
     coverImage: '/images/covers/strength-beneath-30-day-challenge-cover.jpg',
   },
